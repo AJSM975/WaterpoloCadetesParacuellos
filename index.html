@@ -4,7 +4,285 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trayectos Equipo Waterpolo</title>
-<style>
+<style id="estilo-navidad">
+:root{
+--tinta:#1d2523;
+--tinta-suave:#475451;
+--gris:#7b8481;
+--borde:#e0dac9;
+--fondo:#f1ede3;
+--blanco:#ffffff;
+--marfil:#faf7ef;
+--pino:#0f3a2d;
+--pino-osc:#08261d;
+--pino-med:#1f6b50;
+--burdeos:#7b1425;
+--burdeos-osc:#5c0e1b;
+--burdeos-claro:#f5e6e9;
+--oro:#b8913a;
+--oro-claro:#f3ead2;
+--agua-claro:#e3f1f9;
+--radio:14px;
+--sombra:0 4px 16px rgba(8,38,29,.10);
+--sombra-sm:0 1px 6px rgba(8,38,29,.10);
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html{ scroll-behavior:smooth; }
+body{
+margin:0; font-family:"Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+background:var(--fondo); color:var(--tinta); min-height:100vh;
+}
+button, select, input{ font-family:inherit; }
+.serif{ font-family:"Playfair Display", Georgia, "Times New Roman", serif; }
+
+/* ---------- Cabecera ---------- */
+.topbar{
+background:linear-gradient(120deg, var(--pino-osc) 0%, var(--pino) 60%, #164c3a 100%);
+color:#fff; padding:30px 20px 64px; position:relative; overflow:hidden;
+}
+.topbar::before{
+content:""; position:absolute; left:0; right:0; top:0; height:5px;
+background:linear-gradient(90deg, #8a6a22, #e0c470 50%, #8a6a22);
+}
+/* Nieve ligera, solo en la cabecera */
+.nieve{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.nieve span{
+position:absolute; top:-30px;
+animation:cae linear infinite, vaiven ease-in-out infinite alternate;
+}
+.nieve span i{ display:block; width:100%; height:100%; background:center / contain no-repeat; animation:giro linear infinite; }
+@keyframes cae{ to{ transform:translateY(var(--caida, 260px)); } }
+@keyframes vaiven{ from{ translate:-10px 0; } to{ translate:10px 0; } }
+@keyframes giro{ to{ rotate:360deg; } }
+@media (prefers-reduced-motion:reduce){ .nieve{ display:none; } html{ scroll-behavior:auto; } }
+.topbar-inner{ max-width:1280px; margin:0 auto; display:flex; align-items:center; gap:24px; position:relative; z-index:1; }
+.brand{ flex:1; min-width:0; }
+.brand h1{
+margin:0; font-family:"Playfair Display", Georgia, "Times New Roman", serif; font-weight:700;
+font-size:clamp(28px, 4.6vw, 44px); line-height:1.1; letter-spacing:.005em; color:#faf3dc;
+}
+.brand p{ margin:8px 0 18px; font-size:14.5px; font-weight:600; color:#cfe0d8; }
+.stats-open{
+display:inline-flex; align-items:center; gap:10px; padding:11px 22px; min-height:46px;
+border-radius:10px; border:1px solid #e0c470; background:linear-gradient(#d4b052, #b8913a); color:#1f1706;
+font-weight:900; font-size:15.5px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+.stats-open:hover{ background:linear-gradient(#dcba5c, #c19b43); }
+.stats-open svg{ width:21px; height:21px; flex:none; }
+.felicitacion{
+flex:none; margin-left:auto; padding:0 clamp(8px, 4vw, 70px) 0 16px; text-align:center;
+font-family:"Playfair Display", Georgia, "Times New Roman", serif; font-style:italic; font-weight:500;
+font-size:clamp(32px, 4.6vw, 58px); line-height:1.08; color:#ecd27f; text-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+.felicitacion::after{ content:""; display:block; height:5px; margin:10px auto 0; width:70%; border-top:1px solid #e0c470; border-bottom:1px solid #e0c470; }
+.olas{ position:absolute; left:0; right:0; bottom:-1px; width:100%; height:34px; display:block; }
+
+.container{ max-width:1280px; margin:-40px auto 40px; padding:0 18px; position:relative; z-index:2; }
+
+.card{ background:var(--blanco); border-radius:var(--radio); box-shadow:var(--sombra); padding:16px 18px; }
+.label-mini{ font-size:13px; font-weight:800; color:var(--gris); }
+
+/* ---------- Vista semanal ---------- */
+.controls{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
+.week-nav{ display:flex; align-items:center; gap:8px; }
+.week-nav button{
+width:40px; height:40px; border-radius:50%; border:none; cursor:pointer;
+background:var(--oro-claro); color:#6b5116; font-size:20px; font-weight:900; line-height:1;
+}
+.week-nav button:hover{ background:var(--oro); color:#fff; }
+.week-nav button:disabled{ opacity:.4; cursor:not-allowed; }
+input#weekPicker, input#newWeekPicker, input#statsMonth{
+padding:9px 14px; border-radius:10px; border:1px solid var(--borde); background:var(--marfil);
+font-size:14.5px; font-weight:800; color:var(--tinta); cursor:pointer; min-height:40px;
+}
+input:focus, select:focus, button:focus-visible{ outline:3px solid rgba(184,145,58,.5); outline-offset:1px; }
+.status-flag, .no-data-flag{ font-size:12.5px; padding:6px 12px; border-radius:999px; font-weight:800; display:none; }
+.status-flag.current, .status-flag.future{ color:#17573f; background:#e2f1ea; }
+.status-flag.past{ color:var(--tinta-suave); background:#eeeae0; }
+.no-data-flag{ color:var(--burdeos-osc); background:var(--burdeos-claro); }
+.refresh-btn{ padding:8px 14px; border-radius:10px; border:1px solid var(--borde); background:#fff; color:var(--tinta-suave); font-weight:800; font-size:13px; cursor:pointer; min-height:38px; }
+.refresh-btn:hover{ border-color:var(--oro); color:#6b5116; }
+.add-week-btn{
+margin-left:auto; padding:9px 16px; border-radius:10px; border:1px solid var(--burdeos);
+background:#fff; color:var(--burdeos); font-weight:800; font-size:13.5px; cursor:pointer; min-height:40px;
+}
+.add-week-btn:hover{ background:var(--burdeos-claro); }
+.add-week-panel{ display:none; margin-top:10px; align-items:center; gap:10px; flex-wrap:wrap; }
+.add-week-panel.open{ display:flex; }
+.add-week-confirm, .save-btn{
+padding:11px 20px; border-radius:10px; border:none; cursor:pointer; min-height:42px;
+background:var(--pino); color:#fff; font-weight:800; font-size:14px; box-shadow:var(--sombra-sm);
+}
+.add-week-confirm:hover{ background:var(--pino-osc); }
+.add-week-msg{ font-size:13px; font-weight:700; }
+.add-week-msg.ok{ color:#17573f; }
+.add-week-msg.err{ color:var(--burdeos-osc); }
+.add-week-hint{ flex-basis:100%; margin:0; font-size:12.5px; font-weight:700; color:var(--tinta-suave); }
+
+.week-title{ display:flex; align-items:center; gap:10px; margin:24px 4px 12px; flex-wrap:wrap; }
+.week-title .badge{
+background:var(--burdeos); color:#fff; font-weight:800; font-size:13px;
+padding:5px 13px; border-radius:6px;
+}
+.week-title h2{ margin:0; font-family:"Playfair Display", Georgia, serif; font-size:20px; font-weight:700; color:var(--pino-osc); }
+.grid{ display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; }
+.day-card{
+background:var(--blanco); border-radius:var(--radio); box-shadow:var(--sombra); overflow:hidden;
+display:flex; flex-direction:column; min-width:0; border:1px solid var(--borde);
+}
+.day-card.current-week{ border-color:var(--oro); box-shadow:0 0 0 1px var(--oro), var(--sombra); }
+.day-card.future-dim{ opacity:.98; }
+.day-head{
+background:var(--oro-claro); color:#000; padding:11px 14px; text-align:center;
+border-bottom:3px double var(--oro);
+display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.day-head .day-name{ font-weight:900; font-size:16px; color:#000; }
+.pasado-tag{ font-size:11px; font-weight:900; background:#fff; color:var(--gris); border-radius:999px; padding:2px 9px; }
+.day-card.dia-pasado{ opacity:.82; }
+.day-body{ padding:14px; display:flex; flex-direction:column; gap:12px; flex:1; }
+.field-label, .deportistas-label{ font-size:12px; letter-spacing:.01em; color:var(--gris); font-weight:800; margin-bottom:5px; }
+select.driver-select, select.time-input{
+width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--borde); background:#fff;
+font-size:13.5px; font-weight:700; color:var(--tinta); cursor:pointer; min-height:40px;
+}
+select.driver-select:disabled, select.time-input:disabled{ background:#f1eee6; color:var(--gris); cursor:not-allowed; }
+.drivers-grid, .time-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.drivers-grid{ grid-template-columns:1fr; gap:6px; }
+@media (max-width:760px){ .drivers-grid{ grid-template-columns:1fr 1fr; } }
+.deportistas-wrap{ margin-top:auto; padding-top:10px; border-top:1px dotted var(--borde); }
+.tag-list{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+.tag-chip{
+background:#eeeae0; color:var(--tinta-suave); font-size:12.5px; font-weight:800; text-align:center;
+padding:8px 4px; border-radius:8px; cursor:pointer; border:1px solid transparent; user-select:none;
+transition:.12s; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tag-chip:hover{ border-color:var(--pino-med); }
+.tag-chip.selected{ background:var(--pino-med); color:#fff; }
+.tag-chip.locked{ cursor:not-allowed; opacity:.6; }
+.tag-chip.locked:hover{ border-color:transparent; }
+.empty-msg{ grid-column:1 / -1; text-align:center; padding:44px 20px; color:var(--tinta-suave); font-size:15px; font-weight:700; background:#fff; border-radius:var(--radio); box-shadow:var(--sombra); }
+.save-row{ display:flex; align-items:center; justify-content:center; gap:12px; margin-top:22px; }
+.save-btn{ padding:13px 32px; font-size:15px; background:var(--burdeos); }
+.save-btn:hover{ background:var(--burdeos-osc); }
+.save-msg{ font-size:13px; font-weight:800; color:#17573f; opacity:0; transition:opacity .2s; }
+.save-msg.show{ opacity:1; }
+
+.loc-pill{ display:inline-block; padding:4px 12px; border-radius:999px; font-size:14px; font-weight:800; background:#eeeae0; color:var(--tinta-suave); }
+.loc-pill.brains{ background:var(--agua-claro); color:#0b628f; }
+.loc-pill.otros{ background:var(--oro-claro); color:#6b4d0a; }
+
+/* ---------- Estadísticas ---------- */
+.modal-back{
+position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center;
+padding:16px; background:rgba(5,28,21,.62);
+}
+.modal-back.open{ display:flex; }
+.modal{
+background:#fff; border-radius:18px; width:min(700px, 100%); max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px);
+display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.4);
+}
+.modal-head{
+background:linear-gradient(120deg, var(--pino-osc), var(--pino)); color:#fff; padding:12px 18px;
+display:flex; align-items:center; gap:12px; position:relative; flex:none;
+border-bottom:3px double var(--oro);
+}
+.modal-head h2{ margin:0; flex:1; font-family:"Playfair Display", Georgia, serif; font-size:23px; font-weight:700; color:#faf3dc; line-height:1.1; }
+.modal-close{
+width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; background:rgba(255,255,255,.16);
+color:#fff; font-size:20px; font-weight:900; line-height:1; flex:none;
+}
+.modal-close:hover{ background:rgba(255,255,255,.3); }
+.modal-body{ overflow:auto; padding:14px 18px 18px; background:var(--marfil); }
+.stats-controls{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.stats-controls .week-nav button{ width:36px; height:36px; font-size:19px; }
+.stats-controls input#statsMonth{ min-height:36px; font-size:14.5px; padding:6px 14px; }
+.stats-nota{ margin:10px 2px 12px; font-size:13.5px; font-weight:700; color:var(--tinta-suave); line-height:1.45; }
+.stats-wrap{ overflow-x:auto; background:#fff; border-radius:12px; box-shadow:var(--sombra-sm); border:1px solid var(--borde); }
+.stats-tabla{ border-collapse:separate; border-spacing:0; width:100%; font-size:14px; }
+.stats-tabla th, .stats-tabla td{ padding:8px 6px; text-align:center; border-bottom:1px solid var(--borde); }
+.stats-tabla thead th{ background:var(--pino); color:#faf3dc; font-weight:800; font-size:13.5px; padding:8px 6px; vertical-align:middle; }
+.stats-tabla thead tr:first-child th{ font-size:15px; font-weight:900; border-bottom:1px solid rgba(250,243,220,.25); }
+.stats-tabla thead tr:last-child th{ border-bottom:2px solid var(--oro); }
+.stats-tabla .g1, .stats-tabla .g2{ border-left:1px solid rgba(250,243,220,.3); }
+.stats-tabla thead th.tot{ background:var(--burdeos); border-bottom:2px solid var(--oro); }
+.stats-tabla thead th.cond{ text-align:left; padding-left:12px; }
+.stats-tabla td{ font-size:20px; font-weight:900; color:var(--tinta); border-left:1px solid #eee9db; }
+.stats-tabla td.cero{ color:#c5c0b0; font-weight:700; }
+.stats-tabla td.tot{ background:var(--burdeos-claro); color:var(--burdeos-osc); font-size:22px; border-left:2px solid var(--oro); }
+.stats-tabla td.cond{ text-align:left; font-size:15px; font-weight:900; color:var(--pino-osc); padding-left:12px; border-left:2px solid var(--oro); white-space:nowrap; background:var(--marfil); }
+.stats-tabla tfoot td, .stats-tabla tfoot th{ background:var(--oro-claro); font-weight:900; border-bottom:none; border-top:2px solid var(--oro); }
+.stats-tabla tfoot td.tot{ background:#efd3d8; }
+.stats-tabla tfoot td.cond{ background:var(--oro-claro); color:#4f3a07; }
+.stat-vacio{ text-align:center; padding:28px 16px; background:#fff; border-radius:12px; font-size:15px; font-weight:700; color:var(--tinta-suave); line-height:1.6; border:1px solid var(--borde); }
+
+/* ---------- Aviso ---------- */
+.toast{
+position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px); z-index:300;
+background:var(--pino-osc); color:#fff; padding:12px 18px; border-radius:12px; box-shadow:0 10px 30px rgba(8,38,29,.35);
+font-size:14px; font-weight:700; max-width:min(560px, calc(100vw - 24px)); width:max-content;
+opacity:0; pointer-events:none; transition:.25s; line-height:1.4;
+}
+.toast.show{ opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
+.toast.ok::before{ content:"✓"; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:var(--oro); color:#1f1706; font-size:12px; font-weight:900; margin-right:8px; vertical-align:-4px; }
+.toast b{ font-weight:900; }
+
+@media (max-width:1100px){ .grid{ grid-template-columns:repeat(3, 1fr); } }
+@media (max-width:760px){
+.topbar{ padding:26px 16px 52px; }
+.topbar-inner{ flex-direction:column; align-items:flex-start; gap:6px; }
+.brand p{ font-size:13px; margin-bottom:12px; }
+.felicitacion{ margin-left:0; padding:8px 0 0; text-align:left; font-size:34px; }
+.felicitacion::after{ margin-left:0; width:150px; }
+.container{ padding:0 12px; margin-top:-32px; }
+.card{ padding:14px; border-radius:14px; }
+.controls{ gap:10px; }
+.week-nav{ flex:1; }
+input#weekPicker{ flex:1; min-width:0; min-height:36px; padding:6px 12px; font-size:14px; }
+.add-week-btn{ margin-left:0; width:100%; min-height:34px; padding:6px 12px; font-size:12.5px; }
+.toast{ font-size:13px; }
+#view-semana > .card{ padding:10px 12px; }
+#view-semana .controls > .label-mini{ display:none; }
+.week-nav button{ width:36px; height:36px; font-size:18px; }
+.status-flag, .no-data-flag{ font-size:11px; padding:4px 10px; }
+.week-title{ margin:12px 4px 8px; }
+.grid{ grid-template-columns:1fr; gap:8px; }
+.day-card{ border-radius:12px; }
+.day-head{ justify-content:space-between; padding:5px 12px; border-bottom-width:3px; }
+.day-head .day-name{ font-size:14px; }
+.day-body{ padding:8px 10px 10px; gap:6px; display:grid; grid-template-columns:1fr 1fr; }
+.day-body > div:nth-child(3), .day-body > .deportistas-wrap{ grid-column:1 / -1; }
+.day-body > div:nth-child(1){ grid-column:1 / 2; }
+.day-body > .time-grid{ grid-column:2 / 3; }
+.field-label, .deportistas-label{ font-size:10.5px; margin-bottom:2px; }
+select.driver-select, select.time-input{ min-height:34px; padding:5px 6px; font-size:12.5px; border-radius:8px; }
+.time-grid{ gap:4px; }
+.deportistas-wrap{ padding-top:6px; }
+.tag-list{ gap:5px; }
+.week-title .badge{ display:none; }
+.week-title h2{ font-size:16px; }
+.tag-chip{ font-size:12.5px; padding:6px 4px; }
+.save-row{ position:sticky; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:5; }
+.save-btn{ width:100%; }
+.toast{ bottom:calc(20px + env(safe-area-inset-bottom)); }
+/* Estadísticas como hoja inferior */
+.modal-back{ padding:0; align-items:flex-end; }
+.modal{ border-radius:18px 18px 0 0; max-height:94vh; max-height:94dvh; width:100%; }
+.modal-head{ padding:14px 16px; }
+.modal-head h2{ font-size:24px; }
+.modal-body{ padding:14px 12px calc(20px + env(safe-area-inset-bottom)); }
+.stats-nota{ font-size:13px; }
+.stats-tabla{ font-size:13px; }
+.stats-tabla th, .stats-tabla td{ padding:7px 3px; }
+.stats-tabla thead th{ font-size:12px; padding:7px 3px; }
+.stats-tabla thead tr:first-child th{ font-size:13px; }
+.stats-tabla td{ font-size:18px; }
+.stats-tabla td.tot{ font-size:19px; }
+.stats-tabla td.cond{ font-size:13px; padding-left:8px; white-space:normal; position:sticky; right:0; }
+.stats-tabla thead th.cond{ padding-left:8px; }
+}
+</style>
+<style id="estilo-clasico" media="not all">
 :root{
 --tinta:#1b1f3b;
 --tinta-suave:#4a5070;
@@ -34,7 +312,6 @@ background:var(--fondo); color:var(--tinta); min-height:100vh;
 }
 button, select, input{ font-family:inherit; }
 
-/* ---------- Cabecera y navegación ---------- */
 .topbar{
 background:linear-gradient(115deg, #8a2d0b 0%, #b8460f 55%, #d2580f 100%);
 color:#fff; padding:18px 20px 54px; position:relative;
@@ -42,27 +319,9 @@ color:#fff; padding:18px 20px 54px; position:relative;
 .topbar-inner{ max-width:1280px; margin:0 auto; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
 .brand h1{ margin:0; font-size:clamp(20px, 3.4vw, 28px); font-weight:900; letter-spacing:-.01em; }
 .brand p{ margin:2px 0 0; font-size:13.5px; opacity:.92; font-weight:600; }
-.nav{ margin-left:auto; display:flex; gap:6px; background:rgba(255,255,255,.18); padding:5px; border-radius:999px; }
-.nav a{
-color:#fff; text-decoration:none; font-weight:800; font-size:14px; padding:8px 16px; border-radius:999px;
-display:flex; align-items:center; gap:6px; transition:.15s;
-}
-.nav a:hover{ background:rgba(255,255,255,.18); }
-.nav a.active{ background:#fff; color:#8a2d0b; }
-.nav svg, .tabbar svg{ width:18px; height:18px; flex:none; }
-
 .container{ max-width:1280px; margin:-36px auto 40px; padding:0 18px; position:relative; }
-.view{ display:none; }
-.view.active{ display:block; animation:aparece .2s ease; }
-@keyframes aparece{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
-
 .card{ background:var(--blanco); border-radius:var(--radio); box-shadow:var(--sombra); padding:16px 18px; }
-.view-title{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:22px 4px 12px; }
-.view-title h2{ margin:0; font-size:20px; font-weight:900; }
-.view > .view-title:first-child{ margin:0 0 14px; background:#fff; border-radius:var(--radio); box-shadow:var(--sombra); padding:14px 18px; }
-.view-title p{ margin:0; font-size:13px; color:var(--tinta-suave); flex-basis:100%; max-width:760px; line-height:1.45; }
 .label-mini{ font-size:12px; font-weight:800; color:var(--gris); text-transform:uppercase; letter-spacing:.05em; }
-
 /* ---------- Vista semanal ---------- */
 .controls{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
 .week-nav{ display:flex; align-items:center; gap:8px; }
@@ -72,7 +331,7 @@ background:var(--naranja-claro); color:var(--naranja-osc); font-size:20px; font-
 }
 .week-nav button:hover{ background:var(--naranja); color:#fff; }
 .week-nav button:disabled{ opacity:.4; cursor:not-allowed; }
-input#weekPicker, input#newWeekPicker, input#monthPicker, .peso-ctrl input{
+input#weekPicker, input#newWeekPicker, input#statsMonth, .peso-ctrl input{
 padding:9px 14px; border-radius:999px; border:2px solid var(--borde); background:var(--fondo);
 font-size:14.5px; font-weight:800; color:var(--tinta); cursor:pointer; min-height:40px;
 }
@@ -147,124 +406,9 @@ transition:.12s; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 .loc-pill.brains{ background:var(--cielo-claro); color:#0b7bb5; }
 .loc-pill.ciudad{ background:var(--naranja-claro); color:var(--naranja-osc); }
 .loc-pill.sanfer{ background:#f1e8ff; color:#7a3fe0; }
-
-/* ---------- Configuración ---------- */
-.config-grid{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(260px, 340px); gap:16px; align-items:start; }
-.dias-table{ border-collapse:separate; border-spacing:6px 6px; width:100%; }
-.dias-table th{ font-size:12.5px; font-weight:900; color:#000; text-align:center; padding:6px 4px; }
-.dias-table th:first-child{ text-align:left; color:var(--gris); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
-.dias-table th:not(:first-child):not(:last-child){ background:var(--amarillo-claro); border-radius:10px; }
-.dias-table th .short{ display:none; }
-.dias-table th:not(:first-child):not(:last-child){ width:14%; }
-.dias-table td{ text-align:center; }
-.dias-table td.name{ text-align:left; font-weight:900; font-size:15px; white-space:nowrap; }
-.dias-table td.name .fam{ display:block; font-size:11.5px; font-weight:700; color:var(--gris); }
-.dias-table td.count{ font-size:12px; color:var(--tinta-suave); font-weight:800; white-space:nowrap; }
-.tray-pair{ display:flex; flex-direction:column; gap:4px; }
-.tray-toggle{
-display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-height:34px;
-border-radius:10px; border:2px solid var(--borde); background:#fff; color:var(--gris);
-font-weight:900; font-size:12.5px; cursor:pointer; transition:.12s; padding:0 4px;
-}
-.tray-toggle:hover{ border-color:var(--verde); }
-.tray-toggle.on{ background:var(--verde); border-color:var(--verde); color:#fff; }
-.tray-toggle.on:hover{ background:var(--verde-osc); }
-.tray-toggle .arrow{ font-size:13px; }
-.cal-drv-row.vacio{ color:var(--gris); font-weight:800; font-style:italic; }
-.cal-drv-row.vacio span{ padding:2px 4px; font-size:11px; }
-.day-toggle{
-width:100%; min-width:44px; min-height:40px; border-radius:12px; border:2px solid var(--borde);
-background:#fff; color:var(--gris); font-weight:900; font-size:13px; cursor:pointer; transition:.12s;
-}
-.day-toggle:hover{ border-color:var(--verde); }
-.day-toggle.on{ background:var(--verde); border-color:var(--verde); color:#fff; }
-.day-toggle.on:hover{ background:var(--verde-osc); }
-.config-side{ display:flex; flex-direction:column; gap:16px; }
-.config-side h3{ margin:0 0 8px; font-size:15px; font-weight:900; }
-.config-side p{ margin:6px 0 0; font-size:12.5px; color:var(--tinta-suave); line-height:1.45; }
-.peso-ctrl{ display:flex; align-items:center; gap:8px; font-weight:800; font-size:14px; }
-.peso-ctrl input{ width:90px; text-align:center; }
-.familias-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
-.familias-list li{ display:flex; justify-content:space-between; gap:8px; font-size:13.5px; background:var(--fondo); border-radius:12px; padding:8px 12px; }
-.familias-list b{ font-weight:900; }
-.familias-list span{ color:var(--tinta-suave); font-weight:700; text-align:right; }
-
-/* ---------- Cuadrante ---------- */
-.cuadrante-controls{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
-.cuadrante-controls .spacer{ flex:1; }
-.cuadrante-controls .reset-btn{ margin-left:0; }
-.apply-msg{ flex-basis:100%; text-align:right; }
-.cal-grid{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; }
-.cal-week{ display:contents; }
-.cal-head{ font-size:12.5px; font-weight:900; color:#000; text-align:center; background:var(--amarillo-claro); border-radius:10px; padding:6px 2px; }
-.cal-head.side{ background:var(--naranja-claro); color:var(--naranja-osc); font-size:11px; line-height:1.15; }
-.cal-cell{
-border-radius:14px; padding:8px 9px; min-height:96px; background:#fff; border:2px solid var(--borde);
-display:flex; flex-direction:column; gap:3px; min-width:0;
-}
-.cal-cell.blank{ border:none; background:transparent; }
-.cal-cell.rest{ background:var(--fondo); border-style:dashed; color:var(--gris); }
-.cal-cell.today{ border-color:var(--naranja); box-shadow:0 0 0 3px rgba(255,122,26,.15); }
-.cal-date{ display:flex; justify-content:space-between; align-items:center; gap:4px; }
-.cal-date b{ font-size:16px; font-weight:900; }
-.cal-dow{ display:none; }
-.cal-date .largo{ font-size:10px; font-weight:900; color:var(--naranja-osc); background:var(--naranja-claro); border-radius:999px; padding:1px 6px; margin-left:4px; vertical-align:middle; }
-.cal-cell .loc-pill{ font-size:9.5px; padding:2px 7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cal-dep{ font-size:10.5px; font-weight:800; color:var(--verde-osc); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cal-drv-row{ display:flex; align-items:center; gap:3px; font-size:11px; color:var(--gris); font-weight:900; min-width:0; }
-.cal-select{
-flex:1; min-width:0; border:2px solid transparent; border-radius:8px; background:var(--fondo);
-font-size:11.5px; font-weight:800; color:var(--tinta); padding:2px 2px; cursor:pointer;
-}
-.cal-select:hover{ border-color:var(--borde); }
-.cal-drv-row.edited .cal-select{ background:var(--amarillo-claro); color:#6b4f00; }
-.cal-drv-row.sin-hijo .cal-select{ text-decoration:underline dotted var(--rosa); }
-.cal-rest-msg{ font-size:12px; font-weight:800; }
-/* Rótulo de semana: solo se muestra en móvil */
-.cal-side{ display:none; }
-.sem-select{
-width:100%; padding:8px 6px; border-radius:12px; border:2px solid var(--naranja);
-background:var(--naranja-claro); color:var(--naranja-osc); font-size:12.5px; font-weight:900; cursor:pointer; min-height:40px;
-}
-.reparto{ margin-top:16px; overflow-x:auto; }
-.pie-table{ border-collapse:separate; border-spacing:0; font-size:13px; min-width:100%; }
-.pie-table th{ font-size:13px; font-weight:900; color:var(--tinta); padding:8px 12px; text-align:center; white-space:nowrap; background:var(--naranja-claro); }
-.pie-table th:first-child{ border-radius:12px 0 0 12px; }
-.pie-table th:last-child{ border-radius:0 12px 12px 0; }
-.pie-table th span{ display:block; font-size:10.5px; color:var(--naranja-osc); font-weight:800; }
-.pie-table td{ padding:7px 12px; text-align:center; color:var(--tinta-suave); font-weight:700; border-bottom:1px solid var(--borde); }
-.pie-table td:first-child{ text-align:left; color:var(--gris); font-weight:800; white-space:nowrap; }
-.pie-table tr.tot td{ font-weight:900; color:var(--tinta); border-bottom:none; font-size:14px; }
-
-.cal-cell.past{ background:#f7f8fb; }
-.cal-cell.past .cal-date b{ color:var(--gris); }
-.cal-drv-row.fijo span{ font-size:11.5px; font-weight:800; color:var(--tinta-suave); padding:3px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .day-head{ display:flex; align-items:center; justify-content:center; gap:8px; }
 .pasado-tag{ font-size:10px; font-weight:900; text-transform:uppercase; letter-spacing:.05em; background:#fff; color:var(--gris); border-radius:999px; padding:2px 8px; }
 .day-card.dia-pasado{ opacity:.8; }
-
-.consulta-tag{ font-size:11.5px; font-weight:900; text-transform:uppercase; letter-spacing:.05em; color:var(--tinta-suave); background:var(--fondo); border-radius:999px; padding:6px 12px; }
-.cal-drv-row.fijo span{ font-size:12px; font-weight:800; color:var(--tinta); padding:3px 6px; border-radius:8px; background:var(--fondo); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cal-cell.past .cal-drv-row.fijo span{ color:var(--tinta-suave); background:transparent; }
-.cal-drv-row.edited span{ background:var(--amarillo-claro); color:#6b4f00; }
-.cal-drv-row.sin-hijo span{ text-decoration:underline dotted var(--rosa); }
-.sem-pill{ display:block; text-align:center; padding:8px 6px; border-radius:12px; background:var(--naranja-claro); color:var(--naranja-osc); font-weight:900; font-size:12.5px; }
-.config-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px; padding:12px 16px; position:sticky; bottom:12px; z-index:20; border:2px solid transparent; }
-.config-bar.pendiente{ border-color:var(--naranja); }
-.config-bar .spacer{ flex:1; }
-.config-bar .reset-btn{ margin-left:0; }
-.config-bar .save-btn{ padding:10px 22px; }
-.config-bar button:disabled{ opacity:.45; cursor:not-allowed; box-shadow:none; }
-.config-estado{ font-size:13.5px; font-weight:800; color:var(--tinta-suave); }
-.config-estado.pendiente{ color:var(--naranja-osc); }
-.config-estado.pendiente::before{ content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--naranja); margin-right:7px; }
-.turnos-list{ display:flex; flex-direction:column; gap:6px; }
-.turno-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; font-weight:800; }
-.turno-row .sem-select{ width:auto; min-width:110px; min-height:36px; padding:5px 8px; }
-
-.refresh-btn{ padding:8px 14px; border-radius:999px; border:2px solid var(--borde); background:#fff; color:var(--tinta-suave); font-weight:800; font-size:13px; cursor:pointer; min-height:38px; }
-.refresh-btn:hover{ border-color:var(--naranja); color:var(--naranja-osc); }
-
 /* ---------- Aviso ---------- */
 .toast{
 position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px); z-index:100;
@@ -276,34 +420,16 @@ opacity:0; pointer-events:none; transition:.25s; line-height:1.4;
 .toast.ok::before{ content:"✓"; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:var(--verde); color:#fff; font-size:12px; font-weight:900; margin-right:8px; vertical-align:-4px; }
 .toast b{ font-weight:900; }
 .toast a{ color:#ffd9b8; font-weight:900; margin-left:6px; white-space:nowrap; }
-
-/* ---------- Barra inferior (móvil) ---------- */
-.tabbar{ display:none; }
-
 @media (max-width:1100px){ .grid{ grid-template-columns:repeat(3, 1fr); } }
-@media (max-width:900px){ .config-grid{ grid-template-columns:1fr; } }
 @media (max-width:760px){
-body{ padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
 .topbar{ padding:16px 16px 46px; }
-.brand p{ display:none; }
-.nav{ display:none; }
 .container{ padding:0 12px; margin-top:-30px; }
 .card{ padding:14px; border-radius:16px; }
-.tabbar{
-display:flex; position:fixed; left:0; right:0; bottom:0; z-index:50; background:#fff;
-box-shadow:0 -4px 18px rgba(27,31,59,.10); padding:6px 8px calc(6px + env(safe-area-inset-bottom));
-}
-.tabbar a{
-flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0;
-text-decoration:none; color:var(--gris); font-size:11.5px; font-weight:800; border-radius:14px;
-}
-.tabbar svg{ width:22px; height:22px; }
-.tabbar a.active{ color:var(--naranja-osc); background:var(--naranja-claro); }
 .controls{ gap:10px; }
 .week-nav{ flex:1; }
 input#weekPicker{ flex:1; min-width:0; }
 .add-week-btn{ margin-left:0; width:100%; }
-.toast{ bottom:calc(86px + env(safe-area-inset-bottom)); font-size:13px; }
+.toast{ bottom:calc(20px + env(safe-area-inset-bottom)); font-size:13px; }
 #view-semana > .card{ padding:10px 12px; }
 #view-semana .controls > .label-mini{ display:none; }
 .week-nav button{ width:36px; height:36px; font-size:18px; }
@@ -330,75 +456,109 @@ select.driver-select, select.time-input{ min-height:34px; padding:5px 6px; font-
 .week-title .badge{ display:none; }
 .week-title h2{ font-size:15px; }
 .tag-chip{ font-size:12.5px; padding:6px 4px; }
-.save-row{ position:sticky; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:5; }
+.save-row{ position:sticky; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:5; }
 .save-btn{ width:100%; box-shadow:0 8px 20px rgba(255,122,26,.35); }
-.dias-table{ border-spacing:4px 6px; }
-.dias-table th .full{ display:none; }
-.dias-table th .short{ display:inline; }
-.dias-table td.count{ display:none; }
-.tray-toggle .txt{ display:none; }
-.tray-toggle{ min-height:38px; font-size:15px; }
-.tray-toggle .arrow{ font-size:16px; }
-.dias-table td.name{ font-size:14px; }
-.day-toggle{ min-width:0; font-size:12px; padding:0 2px; }
-.cuadrante-controls .spacer{ display:none; }
-.consulta-tag{ display:none; }
-.config-bar{ bottom:calc(84px + env(safe-area-inset-bottom)); }
-.config-bar .spacer{ display:none; }
-.config-estado{ flex-basis:100%; font-size:12.5px; }
-.config-bar .reset-btn, .config-bar .save-btn{ flex:1; white-space:nowrap; padding:9px 10px; font-size:13.5px; min-height:40px; }
-.config-bar{ padding:10px 12px; gap:8px; }
-.config-bar .save-btn{ flex:2; }
-input#monthPicker{ flex:1; }
-.apply-msg{ text-align:left; }
-/* Cuadrante como lista por semanas */
-.cal-grid{ display:flex; flex-direction:column; gap:14px; }
-.cal-head{ display:none; }
-.cal-week{ display:flex; flex-direction:column; gap:6px; }
-.cal-side{ display:block; order:-1; padding:2px 2px 4px; border-bottom:2px solid var(--naranja-claro); font-size:13px; font-weight:900; }
-.sem-select{ width:auto; min-width:120px; }
-.cal-cell.blank{ display:none; }
-.cal-cell{ min-height:0; display:grid; grid-template-columns:50px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"fecha ida vuelta" "fecha dep dep"; align-items:center; gap:4px 8px; padding:10px 12px; }
-.cal-cell.rest{ grid-template-columns:50px 1fr; grid-template-areas:"fecha msg"; padding:8px 12px; }
-.cal-cell.rest .cal-rest-msg{ grid-area:msg; }
-.cal-date{ grid-area:fecha; flex-direction:column; align-items:flex-start; justify-content:center; gap:0; }
-.cal-dow{ display:block; font-size:11px; font-weight:900; color:var(--gris); text-transform:uppercase; }
-.cal-date b{ font-size:20px; line-height:1.1; }
-.cal-date .largo{ margin-left:0; display:inline-block; margin-top:2px; }
-.cal-cell .loc-pill{ display:none; }
-.cal-dep{ grid-area:dep; font-size:12px; }
-.cal-drv-row.ida{ grid-area:ida; }
-.cal-drv-row.vuelta{ grid-area:vuelta; }
-.cal-drv-row{ font-size:13px; }
-.cal-drv-row.fijo span{ font-size:13.5px; padding:8px 6px; }
-.cal-rest-msg{ font-size:13px; }
 }
-@media (max-width:360px){
-.cal-select{ font-size:12.5px; }
+
+/* ---- Elementos añadidos (estadísticas, botón) en el diseño anterior ---- */
+.nieve, .olas, .felicitacion{ display:none; }
+.refresh-btn{ padding:8px 14px; border-radius:999px; border:2px solid var(--borde); background:#fff; color:var(--tinta-suave); font-weight:800; font-size:13px; cursor:pointer; min-height:38px; }
+.refresh-btn:hover{ border-color:var(--naranja); color:var(--naranja-osc); }
+.topbar{ padding-bottom:64px; }
+.brand p{ margin:2px 0 12px; }
+.stats-open{ display:inline-flex; align-items:center; gap:8px; padding:9px 18px; min-height:42px; border-radius:999px; border:none; background:#fff; color:#8a2d0b; font-weight:800; font-size:14px; cursor:pointer; box-shadow:var(--sombra-sm); }
+.stats-open:hover{ background:var(--naranja-claro); }
+.stats-open svg{ width:18px; height:18px; flex:none; }
+.add-week-hint{ flex-basis:100%; margin:0; font-size:12.5px; font-weight:700; color:var(--tinta-suave); }
+.modal-back{ position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(27,31,59,.55); }
+.modal-back.open{ display:flex; }
+.modal{ background:var(--fondo); border-radius:20px; width:min(700px, 100%); max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(27,31,59,.4); }
+.modal-head{ background:linear-gradient(115deg, #8a2d0b 0%, #b8460f 55%, #d2580f 100%); color:#fff; padding:12px 18px; display:flex; align-items:center; gap:12px; flex:none; }
+.modal-head h2{ margin:0; flex:1; font-size:20px; font-weight:900; }
+.modal-close{ width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; background:rgba(255,255,255,.2); color:#fff; font-size:20px; font-weight:900; line-height:1; flex:none; }
+.modal-close:hover{ background:rgba(255,255,255,.35); }
+.modal-body{ overflow:auto; padding:14px 18px 18px; }
+.stats-controls{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.stats-controls .week-nav button{ width:36px; height:36px; font-size:19px; }
+.stats-nota{ margin:10px 2px 12px; font-size:13.5px; font-weight:700; color:var(--tinta-suave); line-height:1.45; }
+.stats-wrap{ overflow-x:auto; background:#fff; border-radius:var(--radio); box-shadow:var(--sombra); }
+.stats-tabla{ border-collapse:separate; border-spacing:0; width:100%; font-size:14px; }
+.stats-tabla th, .stats-tabla td{ padding:8px 6px; text-align:center; border-bottom:1px solid var(--borde); }
+.stats-tabla thead th{ background:var(--amarillo-claro); color:#000; font-weight:900; font-size:13.5px; vertical-align:middle; border-bottom:3px solid var(--naranja); }
+.stats-tabla thead tr:first-child th{ font-size:15px; border-bottom:1px solid #f0dc7a; }
+.stats-tabla .g1, .stats-tabla .g2{ border-left:1px solid var(--borde); }
+.stats-tabla thead th.tot{ background:var(--naranja); color:#fff; }
+.stats-tabla thead th.cond{ text-align:left; padding-left:12px; }
+.stats-tabla td{ font-size:20px; font-weight:900; color:var(--tinta); border-left:1px solid var(--borde); }
+.stats-tabla td.cero{ color:#c5c9d8; font-weight:700; }
+.stats-tabla td.tot{ background:var(--naranja-claro); color:var(--naranja-osc); font-size:22px; }
+.stats-tabla td.cond{ text-align:left; font-size:15px; padding-left:12px; white-space:nowrap; background:#fff; }
+.stats-tabla tfoot td{ background:var(--fondo); border-bottom:none; border-top:2px solid var(--borde); }
+.stats-tabla tfoot td.tot{ background:#ffdcc0; }
+.stat-vacio{ text-align:center; padding:28px 16px; background:#fff; border-radius:var(--radio); box-shadow:var(--sombra); font-size:15px; font-weight:700; color:var(--tinta-suave); line-height:1.6; }
+@media (max-width:760px){
+.modal-back{ padding:0; align-items:flex-end; }
+.modal{ border-radius:20px 20px 0 0; max-height:94vh; max-height:94dvh; width:100%; }
+.modal-body{ padding:14px 12px calc(20px + env(safe-area-inset-bottom)); }
+.stats-nota{ font-size:13px; }
+.stats-tabla{ font-size:13px; }
+.stats-tabla th, .stats-tabla td{ padding:7px 3px; }
+.stats-tabla thead th{ font-size:12px; }
+.stats-tabla thead tr:first-child th{ font-size:13px; }
+.stats-tabla td{ font-size:18px; }
+.stats-tabla td.tot{ font-size:19px; }
+.stats-tabla td.cond{ font-size:13px; padding-left:8px; white-space:normal; }
+.stats-tabla thead th.cond{ padding-left:8px; }
+.brand p{ display:block; font-size:13px; }
 }
+
 </style>
+<script>
+// Diseño navideño solo en las semanas de diciembre hasta el 10 de enero.
+function semanaEsNavidad(lunes){
+for(let i = 0; i < 5; i++){
+const d = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
+if(d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 10)) return true;
+}
+return false;
+}
+function aplicarTema(esNavidad){
+document.getElementById("estilo-navidad").media = esNavidad ? "all" : "not all";
+document.getElementById("estilo-clasico").media = esNavidad ? "not all" : "all";
+document.documentElement.setAttribute("data-tema", esNavidad ? "navidad" : "clasico");
+}
+(function(){
+const d = new Date(), w = d.getDay();
+if(w === 6) d.setDate(d.getDate() + 2); else if(w === 0) d.setDate(d.getDate() + 1);
+const lunes = new Date(d); lunes.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+aplicarTema(semanaEsNavidad(lunes));
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,500&display=swap" rel="stylesheet">
 </head>
 <body>
+
 <header class="topbar">
+<div class="nieve" id="nieve" aria-hidden="true"></div>
 <div class="topbar-inner">
 <div class="brand">
 <h1>Trayectos Waterpolo</h1>
 <p>Quién lleva a quién, cada día de entreno.</p>
+<button type="button" class="stats-open" id="statsOpenBtn" aria-haspopup="dialog">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+Estadísticas del mes
+</button>
 </div>
-<nav class="nav" aria-label="Secciones">
-<a href="#semana" data-view="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17M8 12l1-3h6l1 3"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>Trayectos</a>
-<a href="#cuadrante" data-view="cuadrante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Cuadrante</a>
-<a href="#configuracion" data-view="configuracion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configuración</a>
-</nav>
+<div class="felicitacion">Felices Fiestas</div>
 </div>
+<svg class="olas" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C120 6 240 6 360 22 S600 38 720 22 S960 6 1080 22 S1320 38 1440 22 V40 H0 Z" fill="#f1ede3"/></svg>
 </header>
 
 <main class="container">
 
-<section class="view" id="view-semana" data-view="semana">
+<section id="view-semana">
 <div class="card">
 <div class="controls">
 <span class="label-mini">Semana</span>
@@ -418,6 +578,7 @@ input#monthPicker{ flex:1; }
 <input type="week" id="newWeekPicker">
 <button id="createWeekBtn" class="add-week-confirm">Crear trayectos</button>
 <span id="addWeekMsg" class="add-week-msg"></span>
+<p class="add-week-hint">La nueva semana copia los horarios y la ubicación de la semana anterior.</p>
 </div>
 </div>
 <div class="week-title">
@@ -431,68 +592,31 @@ input#monthPicker{ flex:1; }
 </div>
 </section>
 
-<section class="view" id="view-cuadrante" data-view="cuadrante">
-<div class="view-title">
-<h2>Cuadrante del mes</h2>
-</div>
-<div class="card">
-<div class="cuadrante-controls">
-<span class="label-mini">Mes</span>
-<input type="month" id="monthPicker">
-<span class="spacer"></span>
-<span class="consulta-tag">Solo consulta</span>
-</div>
-<div class="cal-grid" id="calGrid"></div>
-<div class="reparto" id="repartoGrid"></div>
-</div>
-</section>
-
-<section class="view" id="view-configuracion" data-view="configuracion">
-<div class="view-title">
-<h2>Configuración</h2>
-<p>Marca, para cada día, si el deportista hace la ida (↗), la vuelta (↙) o ambas. Los cambios no se aplican hasta que pulses <b>Guardar configuración</b>.</p>
-</div>
-
-<div class="config-grid">
-<div class="card" style="overflow-x:auto;">
-<table class="dias-table" id="diasTable"></table>
-</div>
-<div class="config-side">
-<div class="card">
-<h3>Trayectos largos</h3>
-<label class="peso-ctrl" for="pesoLargo">Martes y jueves ×
-<input type="number" id="pesoLargo" min="1" max="5" step="0.25" inputmode="decimal"></label>
-<p>Cuánto cuenta un trayecto de martes o jueves frente a uno normal en el reparto.</p>
-</div>
-<div class="card">
-<h3>Familias</h3>
-<ul class="familias-list" id="familiasList"></ul>
-<p>Cada día conducen las familias cuyo deportista entrena. Alberto y Mónica cuentan como una unidad y se turnan por semanas.</p>
-</div>
-<div class="card">
-<h3>Turnos Alberto / Mónica</h3>
-<div class="turnos-list" id="turnosList"></div>
-<p>Quién conduce de la familia cada semana (próximas 8 semanas).</p>
-</div>
-</div>
-</div>
-<div class="config-bar card" id="configBar">
-<span class="config-estado" id="configEstado">Sin cambios pendientes</span>
-<span class="spacer"></span>
-<button id="descartarConfigBtn" class="reset-btn" disabled>Descartar</button>
-<button id="guardarConfigBtn" class="save-btn" disabled>Guardar configuración</button>
-</div>
-</section>
 
 </main>
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- Estadísticas del mes por conductor -->
+<div class="modal-back" id="statsModal" aria-hidden="true">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+<div class="modal-head">
+<h2 id="statsTitle">Estadísticas del mes</h2>
+<button type="button" class="modal-close" id="statsCloseBtn" aria-label="Cerrar estadísticas">×</button>
+</div>
+<div class="modal-body">
+<div class="stats-controls">
+<div class="week-nav">
+<button id="prevMonth" title="Mes anterior" aria-label="Mes anterior">‹</button>
+<input type="month" id="statsMonth" aria-label="Mes">
+<button id="nextMonth" title="Mes siguiente" aria-label="Mes siguiente">›</button>
+</div>
+</div>
+<p class="stats-nota" id="statsNota"></p>
+<div id="statsContenido"></div>
+</div>
+</div>
+</div>
 
-<nav class="tabbar" aria-label="Secciones">
-<a href="#semana" data-view="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17M8 12l1-3h6l1 3"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>Trayectos</a>
-<a href="#cuadrante" data-view="cuadrante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Cuadrante</a>
-<a href="#configuracion" data-view="configuracion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</a>
-</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 const WEEKS = [
 {
@@ -729,180 +853,12 @@ const td = getTrayectosDeportistas();
 return DEPORTISTAS.filter(n => td[n][dayName][tipo]);
 }
 
-// ---- Borrador de configuración: nada se aplica hasta pulsar "Guardar" ----
-let borradorConfig = null;
-function semanasProximas(n){
-const res = [];
-let d = mondayOf(new Date());
-for(let i = 0; i < n; i++){ res.push(dateKey(d)); d = new Date(d); d.setDate(d.getDate() + 7); }
-return res;
-}
-function crearBorrador(){
-if(borradorConfig) return borradorConfig;
-const turnos = {};
-semanasProximas(8).forEach(w => turnos[w] = { ...configSemana(w).familia });
-borradorConfig = {
-trayectos: JSON.parse(JSON.stringify(getTrayectosDeportistas())),
-peso: getPesoLargo(),
-turnos,
-sucio: false
-};
-return borradorConfig;
-}
-function marcarSucio(){
-borradorConfig.sucio = true;
-actualizarBarraConfig();
-}
-function actualizarBarraConfig(){
-const sucio = !!(borradorConfig && borradorConfig.sucio);
-document.getElementById("guardarConfigBtn").disabled = !sucio;
-document.getElementById("descartarConfigBtn").disabled = !sucio;
-const est = document.getElementById("configEstado");
-est.textContent = sucio ? "Hay cambios sin guardar" : "Sin cambios pendientes";
-est.classList.toggle("pendiente", sucio);
-document.getElementById("configBar").classList.toggle("pendiente", sucio);
-}
-
-function renderDiasBlock(){
-const b = crearBorrador();
-const td = b.trayectos;
-const table = document.getElementById("diasTable");
-const boton = (n, d, tipo) => {
-const on = td[n][d][tipo];
-const txt = tipo === "ida" ? "Ida" : "Vuelta";
-return `<button class="tray-toggle ${tipo} ${on ? "on" : ""}" data-name="${n}" data-day="${d}" data-tipo="${tipo}" aria-pressed="${on}" aria-label="${n}, ${d}, ${txt}" title="${txt}"><span class="arrow">${tipo === "ida" ? "↗" : "↙"}</span><span class="txt">${txt}</span></button>`;
-};
-table.innerHTML = `
-<tr><th>Deportista</th>${DIAS_TEMPLATE.map(d=>`<th><span class="full">${d}</span><span class="short">${d === "Miércoles" ? "X" : d[0]}</span></th>`).join("")}<th></th></tr>
-${DEPORTISTAS.map(n => {
-const total = DIAS_TEMPLATE.reduce((x, d) => x + (td[n][d].ida ? 1 : 0) + (td[n][d].vuelta ? 1 : 0), 0);
-return `
-<tr>
-<td class="name">${n}<span class="fam">${(FAMILIA_DEPORTISTA[n] || []).join(" y ")}</span></td>
-${DIAS_TEMPLATE.map(d => `<td><div class="tray-pair">${boton(n, d, "ida")}${boton(n, d, "vuelta")}</div></td>`).join("")}
-<td class="count">${total} trayecto${total === 1 ? "" : "s"}/semana</td>
-</tr>`;
-}).join("")}
-`;
-table.querySelectorAll(".tray-toggle").forEach(btn => {
-btn.addEventListener("click", () => {
-const v = td[btn.dataset.name][btn.dataset.day];
-v[btn.dataset.tipo] = !v[btn.dataset.tipo];
-marcarSucio();
-renderDiasBlock();
-});
-});
-
-// Peso
-const pesoInput = document.getElementById("pesoLargo");
-if(document.activeElement !== pesoInput) pesoInput.value = b.peso;
-
-// Turnos Alberto / Mónica
-const familias = UNIDADES.filter(u => u.miembros.length > 1);
-const fmt = d => `${d.getDate()} ${MES_CORTO[d.getMonth()]}`;
-document.getElementById("turnosList").innerHTML = Object.keys(b.turnos).map(w => {
-const lunes = parseISODate(w); const vie = new Date(lunes); vie.setDate(lunes.getDate() + 4);
-return `<div class="turno-row"><span>${fmt(lunes)} – ${fmt(vie)}</span>${familias.map(u => `
-<select class="sem-select" data-week="${w}" data-unidad="${u.nombre}" aria-label="Turno ${u.nombre} semana ${fmt(lunes)}">
-${u.miembros.map(m => `<option value="${m}" ${b.turnos[w][u.nombre] === m ? "selected" : ""}>${m}</option>`).join("")}
-</select>`).join("")}</div>`;
-}).join("");
-document.querySelectorAll("#turnosList .sem-select").forEach(sel => {
-sel.addEventListener("change", () => {
-b.turnos[sel.dataset.week][sel.dataset.unidad] = sel.value;
-marcarSucio();
-});
-});
-actualizarBarraConfig();
-}
-
-function guardarConfiguracion(){
-if(!borradorConfig || !borradorConfig.sucio) return;
-const b = borradorConfig;
-if(!assignments[CONFIG_KEY]) assignments[CONFIG_KEY] = {};
-const cfg = assignments[CONFIG_KEY];
-cfg.trayectosDeportistas = JSON.parse(JSON.stringify(b.trayectos));
-cfg.pesoLargo = b.peso;
-const cs = getConductoresSemana();
-Object.keys(b.turnos).forEach(w => { cs[w] = { ...(cs[w] || {}), familia: { ...b.turnos[w] } }; });
-saveAssignments(assignments);
-borradorConfig = null;
-renderDiasBlock();
-renderCuadrante();
-mostrarAviso(`<b>Configuración guardada.</b> El cuadrante se ha actualizado (los días pasados no cambian). <a href="#cuadrante">Ver cuadrante</a>`, "ok");
-}
-function descartarConfiguracion(){
-borradorConfig = null;
-renderDiasBlock();
-mostrarAviso("Cambios de configuración descartados.", "ok");
-}
-
-// ============ CUADRANTE MENSUAL ============
+// ============ FECHAS Y DÍAS PASADOS ============
 function dateKey(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function mondayOf(d){ const m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); m.setHours(0,0,0,0); return m; }
 const PATRON_UBICACION = { "Lunes":"Brains", "Martes":"Ciudad Escolar", "Miércoles":"Brains", "Jueves":"Ciudad Escolar", "Viernes":"Brains" };
 
-// Conductores que pertenecen a la misma unidad familiar: a efectos del
-// reparto cuentan como una sola unidad (y dentro de ella se alternan).
-const FAMILIAS = [["Alberto","Mónica"]];
-// Relación deportista → conductor/es de su familia.
-const FAMILIA_DEPORTISTA = { "Jorge": ["José Luis"], "Dani": ["María José"], "Alvaro": ["Alberto","Mónica"] };
-const UNIDADES = (() => {
-const vistos = new Set(), res = [];
-CONDUCTORES.forEach(c => {
-if(vistos.has(c)) return;
-const fam = FAMILIAS.find(f => f.includes(c));
-const miembros = fam ? CONDUCTORES.filter(x => fam.includes(x)) : [c];
-miembros.forEach(x => vistos.add(x));
-const hijos = DEPORTISTAS.filter(d => (FAMILIA_DEPORTISTA[d] || []).some(x => miembros.includes(x)));
-res.push({ nombre: miembros.join(" + "), miembros, hijos });
-});
-return res;
-})();
-function unidadDe(c){ return UNIDADES.find(u => u.miembros.includes(c)); }
-
-// Conductores por semana: { "2026-09-28": { familia: { "Alberto + Mónica": "Alberto" }, fuera: ["José Luis"] } }
-// - familia: qué miembro de cada unidad familiar conduce esa semana.
-// - fuera: unidades que no están disponibles esa semana.
-function getConductoresSemana(){
-if(!assignments[CONFIG_KEY]) assignments[CONFIG_KEY] = {};
-const cfg = assignments[CONFIG_KEY];
-if(!cfg.conductoresSemana || typeof cfg.conductoresSemana !== "object") cfg.conductoresSemana = {};
-return cfg.conductoresSemana;
-}
-// Por defecto los miembros de una familia se alternan por semanas (según el nº de semana ISO).
-function miembroPorDefecto(u, weekStart){
-const n = Number(dateToISOWeekValue(parseISODate(weekStart)).split("-W")[1]);
-return u.miembros[n % u.miembros.length];
-}
-function configSemana(weekStart){
-const cs = getConductoresSemana()[weekStart] || {};
-const familia = {};
-UNIDADES.filter(u => u.miembros.length > 1).forEach(u => {
-const elegido = cs.familia && cs.familia[u.nombre];
-familia[u.nombre] = u.miembros.includes(elegido) ? elegido : miembroPorDefecto(u, weekStart);
-});
-return { familia, fuera: [] };
-}
-function setConfigSemana(weekStart, patch){
-const all = getConductoresSemana();
-all[weekStart] = { ...(all[weekStart] || {}), ...patch };
-saveAssignments(assignments);
-}
-
-// Martes y jueves son trayectos más largos: cuentan más en el reparto.
-const DIAS_LARGOS = ["Martes","Jueves"];
-const PESO_LARGO_DEFECTO = 1.5;
-function getPesoLargo(){
-const cfg = assignments[CONFIG_KEY] || {};
-const p = Number(cfg.pesoLargo);
-return p >= 1 && p <= 5 ? p : PESO_LARGO_DEFECTO;
-}
-function pesoDia(dayName){ return DIAS_LARGOS.includes(dayName) ? getPesoLargo() : 1; }
-function fmtNum(n){ return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, "").replace(".", ","); }
-
-// Un día es "pasado" si es anterior a hoy. Hoy y los días siguientes se
-// consideran futuros (se pueden actualizar).
+// Un día es "pasado" si es anterior a hoy. Hoy y los días siguientes no cuentan.
 function hoy0(){ const d = new Date(); d.setHours(0,0,0,0); return d; }
 function esPasado(fecha){ const f = new Date(fecha); f.setHours(0,0,0,0); return f < hoy0(); }
 function fechaDeDia(week, dayName){
@@ -911,271 +867,121 @@ const f = new Date(lunes); f.setDate(lunes.getDate() + DIAS_TEMPLATE.indexOf(day
 return f;
 }
 
-// Histórico de días pasados (fotos fijas del cuadrante)
-let historicoPendiente = false;
+// Histórico de días pasados guardado antes en la hoja (solo lectura): sirve de
+// respaldo cuando un día pasado no tiene conductor en la vista semanal.
 function getHistorico(){
-if(!assignments[CONFIG_KEY]) assignments[CONFIG_KEY] = {};
-const cfg = assignments[CONFIG_KEY];
-if(!cfg.historico || typeof cfg.historico !== "object") cfg.historico = {};
-return cfg.historico;
+const cfg = assignments[CONFIG_KEY] || {};
+return cfg.historico && typeof cfg.historico === "object" ? cfg.historico : {};
 }
 
-// Cambios manuales del cuadrante: { "2026-10-05": { ida:"...", vuelta:"..." } }
-function getCuadranteManual(){
-if(!assignments[CONFIG_KEY]) assignments[CONFIG_KEY] = {};
-const cfg = assignments[CONFIG_KEY];
-if(!cfg.cuadranteManual || typeof cfg.cuadranteManual !== "object") cfg.cuadranteManual = {};
-return cfg.cuadranteManual;
-}
-
-// Genera los días laborables del mes con los deportistas que van y reparte
-// los trayectos: cada ida y cada vuelta cuenta como un trayecto. Solo
-// conducen las familias cuyo deportista entrena ese día; entre ellas se elige
-// la unidad (conductor o familia) con menos trayectos acumulados; dentro de una
-// familia, el miembro que lleve menos. La misma unidad nunca hace ida y
-// vuelta el mismo día y, si se puede, tampoco repite del día anterior.
-// Los cambios manuales se respetan y no alteran el resto de días.
-function buildCuadrante(year, month){
-const dias = [];
-const auto = {};
-UNIDADES.forEach(u => auto[u.nombre] = { ida:0, vuelta:0, carga:0, largos:0 });
-const autoPersona = {};
-CONDUCTORES.forEach(c => autoPersona[c] = 0);
-let previo = [];
-let turno = 0;
-// Elige las dos unidades que conducen ese día (o una, si solo hay una
-// familia con deportista ese día) y decide quién hace la ida y quién la
-// vuelta para que cada unidad tenga un número parecido de idas y vueltas.
-// Asigna la ida y la vuelta de un día. Cada trayecto lo hace una familia
-// cuyo deportista va en ese trayecto (si no hay ninguna, cualquiera).
-// La misma familia no hace ida y vuelta el mismo día si hay alternativa.
-const asignarDia = (depsIda, depsVuelta, semana, peso, fijos) => {
-fijos = fijos || {};
-const largo = peso > 1;
-const elegirPersona = u => u.miembros.length > 1 ? semana.familia[u.nombre] : u.miembros[0];
-const elegirUnidad = (tipo, deps, excluir) => {
-let lista = UNIDADES.map((u, i) => ({ u, rot:(i - turno + UNIDADES.length) % UNIDADES.length }));
-const disponibles = lista.filter(o => !semana.fuera.includes(o.u.nombre));
-if(disponibles.length) lista = disponibles;
-const conHijo = lista.filter(o => o.u.hijos.some(h => deps.includes(h)));
-if(conHijo.length) lista = conHijo;
-if(excluir && lista.length > 1) lista = lista.filter(o => o.u !== excluir);
-lista.sort((a, b) =>
-auto[a.u.nombre].carga - auto[b.u.nombre].carga ||
-(largo ? auto[a.u.nombre].largos - auto[b.u.nombre].largos : 0) ||
-auto[a.u.nombre][tipo] - auto[b.u.nombre][tipo] ||
-(previo.includes(a.u) ? 1 : 0) - (previo.includes(b.u) ? 1 : 0) ||
-a.rot - b.rot);
-return lista[0].u;
-};
-const anotar = (u, tipo, persona) => {
-auto[u.nombre][tipo]++; auto[u.nombre].carga += peso; if(largo) auto[u.nombre].largos++;
-const p = persona || elegirPersona(u); autoPersona[p] = (autoPersona[p] || 0) + 1;
-return p;
-};
-const res = { ida:"", vuelta:"" };
-// Primero el trayecto con menos familias posibles (más restringido);
-// a igualdad, se alterna para repartir idas y vueltas.
-const posibles = deps => UNIDADES.filter(u => u.hijos.some(h => deps.includes(h))).length || UNIDADES.length;
-const orden = [["ida", depsIda], ["vuelta", depsVuelta]];
-if(posibles(depsVuelta) < posibles(depsIda) || (posibles(depsVuelta) === posibles(depsIda) && turno % 2 === 1)) orden.reverse();
-// Los trayectos con conductor fijado en Trayectos van primero: cuentan en el
-// reparto y el otro trayecto del día se elige teniéndolos en cuenta.
-orden.sort((a, b) => (fijos[b[0]] ? 1 : 0) - (fijos[a[0]] ? 1 : 0));
-let primera = null;
-orden.forEach(([tipo, deps]) => {
-if(!deps.length) return;
-const fijo = fijos[tipo] && unidadDe(fijos[tipo]);
-if(fijo){
-res[tipo] = anotar(fijo, tipo, fijos[tipo]);
-primera = fijo;
-return;
-}
-const u = elegirUnidad(tipo, deps, primera);
-res[tipo] = anotar(u, tipo);
-primera = u;
-});
-return res;
-};
-const manual = getCuadranteManual();
+// ============ ESTADÍSTICAS DEL MES ============
+// Para cada día pasado (anterior a hoy) del mes se cuenta la ida y la vuelta de
+// su conductor, separando Brains de San Fernando / Ciudad Escolar.
+function calcularEstadisticas(year, month){
+const stats = {};
+CONDUCTORES.forEach(c => stats[c] = { brains:{ ida:0, vuelta:0 }, otros:{ ida:0, vuelta:0 } });
+const hist = getHistorico();
+let diasContados = 0;
 const last = new Date(year, month + 1, 0).getDate();
-for(let dnum = 1; dnum <= last; dnum++){
-const date = new Date(year, month, dnum);
+for(let n = 1; n <= last; n++){
+const date = new Date(year, month, n);
 const dow = date.getDay();
 if(dow === 0 || dow === 6) continue;
+if(!esPasado(date)) continue;
 const dayName = DIAS_TEMPLATE[dow - 1];
 const key = dateKey(date);
-const pasado = esPasado(date);
-const m = manual[key] || {};
-let depsIda = deportistasTrayecto(dayName, "ida");
-let depsVuelta = deportistasTrayecto(dayName, "vuelta");
-// Deportistas cambiados desde la vista semanal para esta fecha
-if(Array.isArray(m.depsIda)) depsIda = DEPORTISTAS.filter(n => m.depsIda.includes(n));
-if(Array.isArray(m.depsVuelta)) depsVuelta = DEPORTISTAS.filter(n => m.depsVuelta.includes(n));
 const week = WEEKS.find(w => w.start === dateKey(mondayOf(date)));
-const saved = week ? assignments[keyFor(week.label, dayName)] : null;
-const st = saved && saved.trayectos && saved.trayectos[0] ? saved.trayectos[0] : null;
-const locacion = (st && st.locacion) || PATRON_UBICACION[dayName];
-// Días pasados: quedan fijos. La primera vez que un día pasa a ser pasado se
-// guarda una "foto" (histórico) con su reparto, y desde entonces se muestra
-// siempre igual, aunque cambie la configuración o la vista semanal.
-// Sus trayectos cuentan para el reparto de los días siguientes.
-const historico = getHistorico();
-const fijar = (item) => {
-const peso = pesoDia(dayName);
-[["ida", item.ida], ["vuelta", item.vuelta]].forEach(([tipo, c]) => {
-const u = c ? unidadDe(c) : null;
-if(!u) return;
-auto[u.nombre][tipo]++; auto[u.nombre].carga += peso; if(peso > 1) auto[u.nombre].largos++;
-autoPersona[c] = (autoPersona[c] || 0) + 1;
+const raw = week ? assignments[keyFor(week.label, dayName)] : null;
+const st = raw ? (raw.trayectos ? raw.trayectos[0] : raw) : null;
+const h = hist[key] || {};
+const loc = (st && st.locacion) || h.locacion || PATRON_UBICACION[dayName];
+const grupo = loc === "Brains" ? "brains" : "otros";
+let contado = false;
+[["ida", (st && st.conductorIda) || h.ida], ["vuelta", (st && st.conductorVuelta) || h.vuelta]].forEach(([tipo, c]) => {
+if(!c || !stats[c]) return;
+stats[c][grupo][tipo]++;
+contado = true;
 });
-previo = [item.ida, item.vuelta].filter(Boolean).map(unidadDe).filter(Boolean);
-turno++;
-dias.push(item);
+if(contado) diasContados++;
+}
+return { stats, diasContados };
+}
+
+let statsMes = { y: new Date().getFullYear(), m: new Date().getMonth() };
+
+function renderEstadisticas(){
+const { y, m } = statsMes;
+document.getElementById("statsMonth").value = y + "-" + String(m + 1).padStart(2, "0");
+const { stats, diasContados } = calcularEstadisticas(y, m);
+const cont = document.getElementById("statsContenido");
+const nota = document.getElementById("statsNota");
+const mesTxt = MESES[m][0].toUpperCase() + MESES[m].slice(1) + " " + y;
+if(!diasContados){
+nota.textContent = `${mesTxt}. Solo cuentan los días ya pasados (hoy no).`;
+cont.innerHTML = `<div class="stat-vacio">Todavía no hay días pasados con conductor en este mes.<br>Cuando pasen los días de entreno, aparecerán aquí.</div>`;
+return;
+}
+nota.textContent = `${mesTxt} · ${diasContados} día${diasContados === 1 ? "" : "s"} computado${diasContados === 1 ? "" : "s"}. Alcobendas: Brains. San Fernando: Ciudad Escolar y San Fernando. Solo cuentan los días ya pasados.`;
+// "brains" = Alcobendas; "otros" = San Fernando (las otras dos ubicaciones)
+const celda = (v, clase) => `<td class="${(clase || "") + (v ? "" : " cero")}">${v}</td>`;
+const totalDe = c => stats[c].brains.ida + stats[c].brains.vuelta + stats[c].otros.ida + stats[c].otros.vuelta;
+// De mayor a menor total; a igualdad, se mantiene el orden habitual de los conductores.
+const orden = CONDUCTORES.map((c, i) => ({ c, i, t: totalDe(c) })).sort((a, b) => b.t - a.t || a.i - b.i).map(x => x.c);
+const fila = c => {
+const s = stats[c];
+const total = totalDe(c);
+return `<tr>${celda(s.brains.ida)}${celda(s.brains.vuelta)}${celda(s.otros.ida)}${celda(s.otros.vuelta)}${celda(total, "tot")}<td class="cond">${c}</td></tr>`;
 };
-if(pasado && historico[key]){
-const h = historico[key];
-const dI = DEPORTISTAS.filter(n => (h.depsIda || []).includes(n));
-const dV = DEPORTISTAS.filter(n => (h.depsVuelta || []).includes(n));
-fijar({ date, key, dayName, deps: DEPORTISTAS.filter(n => dI.includes(n) || dV.includes(n)), depsIda: dI, depsVuelta: dV,
-locacion: h.locacion || locacion, ida: h.ida || "", vuelta: h.vuelta || "", editIda:false, editVuelta:false, pasado:true });
-continue;
+const suma = (g, t) => CONDUCTORES.reduce((x, c) => x + stats[c][g][t], 0);
+const tb = suma("brains", "ida"), tbv = suma("brains", "vuelta"), to = suma("otros", "ida"), tov = suma("otros", "vuelta");
+cont.innerHTML = `<div class="stats-wrap"><table class="stats-tabla">
+<thead>
+<tr><th colspan="2" class="g1">Alcobendas</th><th colspan="2" class="g2">San Fernando</th><th rowspan="2" class="tot">Total</th><th rowspan="2" class="cond">Conductor</th></tr>
+<tr><th class="g1">↗ Idas</th><th>↙ Vueltas</th><th class="g2">↗ Idas</th><th>↙ Vueltas</th></tr>
+</thead>
+<tbody>${orden.map(fila).join("")}</tbody>
+<tfoot><tr>${celda(tb)}${celda(tbv)}${celda(to)}${celda(tov)}${celda(tb + tbv + to + tov, "tot")}<td class="cond">Total</td></tr></tfoot>
+</table></div>`;
 }
-const deps = DEPORTISTAS.filter(n => depsIda.includes(n) || depsVuelta.includes(n));
-const item = { date, key, dayName, deps, depsIda, depsVuelta, locacion, ida:"", vuelta:"", editIda:false, editVuelta:false, pasado };
-if(deps.length && UNIDADES.length){
-// Conductores fijados desde Trayectos para este día: se respetan y cuentan
-// en el reparto, de modo que el resto de días futuros se recalcula.
-const semana = configSemana(dateKey(mondayOf(date)));
-const peso = pesoDia(dayName);
-const fijos = {};
-if(depsIda.length && m.ida && unidadDe(m.ida)) fijos.ida = m.ida;
-if(depsVuelta.length && m.vuelta && unidadDe(m.vuelta)) fijos.vuelta = m.vuelta;
-let sugerido = null;
-if(fijos.ida || fijos.vuelta){
-// Qué habría propuesto el reparto automático (para marcar en amarillo lo que difiere)
-const copiaAuto = JSON.parse(JSON.stringify(auto)), copiaPersona = { ...autoPersona };
-sugerido = asignarDia(depsIda, depsVuelta, semana, peso);
-Object.keys(auto).forEach(k => auto[k] = copiaAuto[k]);
-Object.keys(autoPersona).forEach(k => autoPersona[k] = copiaPersona[k]);
+
+let ultimoFoco = null;
+function abrirEstadisticas(){
+const now = new Date();
+statsMes = { y: now.getFullYear(), m: now.getMonth() };
+renderEstadisticas();
+ultimoFoco = document.activeElement;
+const modal = document.getElementById("statsModal");
+modal.classList.add("open");
+modal.setAttribute("aria-hidden", "false");
+document.getElementById("statsCloseBtn").focus();
 }
-const r = asignarDia(depsIda, depsVuelta, semana, peso, fijos);
-item.ida = r.ida; item.vuelta = r.vuelta;
-item.editIda = !!(sugerido && fijos.ida && fijos.ida !== sugerido.ida);
-item.editVuelta = !!(sugerido && fijos.vuelta && fijos.vuelta !== sugerido.vuelta);
-previo = [item.ida, item.vuelta].filter(Boolean).map(unidadDe);
-turno++;
+function cerrarEstadisticas(){
+const modal = document.getElementById("statsModal");
+modal.classList.remove("open");
+modal.setAttribute("aria-hidden", "true");
+if(ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
 }
-if(pasado){
-historico[key] = { ida:item.ida, vuelta:item.vuelta, depsIda:item.depsIda, depsVuelta:item.depsVuelta, locacion:item.locacion };
-historicoPendiente = true;
+function estadisticasAbiertas(){ return document.getElementById("statsModal").classList.contains("open"); }
+function moverMes(delta){
+const d = new Date(statsMes.y, statsMes.m + delta, 1);
+statsMes = { y: d.getFullYear(), m: d.getMonth() };
+renderEstadisticas();
 }
-dias.push(item);
-}
-// Recuento final (incluye los cambios manuales)
-const stats = {};
-CONDUCTORES.forEach(c => stats[c] = { ida:0, vuelta:0, total:0, largos:0, carga:0 });
-dias.forEach(it => {
-const p = pesoDia(it.dayName), largo = p > 1;
-[["ida", it.ida], ["vuelta", it.vuelta]].forEach(([tipo, c]) => {
-if(!stats[c]) return;
-stats[c][tipo]++; stats[c].total++; stats[c].carga += p; if(largo) stats[c].largos++;
+
+document.getElementById("statsOpenBtn").addEventListener("click", abrirEstadisticas);
+document.getElementById("statsCloseBtn").addEventListener("click", cerrarEstadisticas);
+document.getElementById("statsModal").addEventListener("click", (e) => { if(e.target.id === "statsModal") cerrarEstadisticas(); });
+document.addEventListener("keydown", (e) => { if(e.key === "Escape" && estadisticasAbiertas()) cerrarEstadisticas(); });
+document.getElementById("prevMonth").addEventListener("click", () => moverMes(-1));
+document.getElementById("nextMonth").addEventListener("click", () => moverMes(1));
+document.getElementById("statsMonth").addEventListener("change", (e) => {
+if(!e.target.value) return;
+const [y, m] = e.target.value.split("-").map(Number);
+statsMes = { y, m: m - 1 };
+renderEstadisticas();
 });
-});
-return { dias, stats };
-}
 
-let cuadranteActual = null;
-
-function cellDriverSelect(it, tipo){
-const depsTipo = tipo === "ida" ? it.depsIda : it.depsVuelta;
-if(!depsTipo.length){
-return `<div class="cal-drv-row ${tipo} vacio">${tipo === "ida" ? "↗" : "↙"}<span>Sin ${tipo}</span></div>`;
-}
-const val = it[tipo];
-const edit = tipo === "ida" ? it.editIda : it.editVuelta;
-const u = val ? unidadDe(val) : null;
-const sinHijo = u && !u.hijos.some(h => depsTipo.includes(h));
-const titulo = (tipo === "ida" ? "Ida" : "Vuelta") + (it.pasado ? " · día pasado" : "") + (edit && !it.pasado ? " · cambiado en Trayectos" : "") + (sinHijo ? " · su deportista no va en este trayecto" : "");
-return `<div class="cal-drv-row ${tipo} fijo ${edit && !it.pasado ? "edited" : ""} ${sinHijo ? "sin-hijo" : ""}" title="${titulo}">${tipo === "ida" ? "↗" : "↙"}<span>${val || "—"}</span></div>`;
-}
-
-const MES_CORTO = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-function semanasDelMes(year, month){
-const res = [];
-let d = mondayOf(new Date(year, month, 1));
-const fin = new Date(year, month + 1, 0);
-while(d <= fin){
-const vie = new Date(d); vie.setDate(d.getDate() + 4);
-if(vie >= new Date(year, month, 1)) res.push({ start: dateKey(d), lunes: new Date(d), viernes: vie });
-d = new Date(d); d.setDate(d.getDate() + 7);
-}
-return res;
-}
-
-// Selector lateral (una fila por semana) para la familia con varios conductores
-function familiaSelectHtml(weekStart){
-const cfg = configSemana(weekStart);
-return UNIDADES.filter(u => u.miembros.length > 1).map(u =>
-`<span class="sem-pill" title="Conduce de ${u.nombre} esta semana">${cfg.familia[u.nombre]}</span>`).join("");
-}
-
-function renderCuadrante(){
-const picker = document.getElementById("monthPicker");
-if(!picker.value) return;
-const [y, m] = picker.value.split("-").map(Number);
-cuadranteActual = buildCuadrante(y, m - 1);
-if(historicoPendiente){ historicoPendiente = false; saveAssignments(assignments); }
-const { dias, stats } = cuadranteActual;
-const grid = document.getElementById("calGrid");
-const hoy = dateKey(new Date());
-const familias = UNIDADES.filter(u => u.miembros.length > 1);
-const porFecha = {};
-dias.forEach(it => porFecha[it.key] = it);
-
-const celda = it => {
-const esHoy = it.key === hoy ? " today" : "";
-if(!it.deps.length){
-return `<div class="cal-cell rest${esHoy}"><div class="cal-date"><span class="cal-dow">${it.dayName.slice(0,3)}</span><b>${it.date.getDate()}</b></div><div class="cal-rest-msg">Sin entreno</div></div>`;
-}
-return `
-<div class="cal-cell${esHoy}${it.pasado ? " past" : ""}" ${it.pasado ? `title="Día pasado: no se modifica"` : ""}>
-<div class="cal-date"><span class="cal-dow">${it.dayName.slice(0,3)}</span><b>${it.date.getDate()}${DIAS_LARGOS.includes(it.dayName) ? `<span class="largo" title="Trayecto largo (×${fmtNum(getPesoLargo())})">×${fmtNum(getPesoLargo())}</span>` : ""}</b><span class="loc-pill ${locClass(it.locacion)}">${it.locacion}</span></div>
-${(() => { const mismo = it.depsIda.join() === it.depsVuelta.join(); const txt = mismo ? it.deps.join(", ") : [it.depsIda.length ? "↗ " + it.depsIda.join(", ") : "", it.depsVuelta.length ? "↙ " + it.depsVuelta.join(", ") : ""].filter(Boolean).join(" · "); return `<div class="cal-dep" title="${txt}">${txt}</div>`; })()}
-${cellDriverSelect(it, "ida")}
-${cellDriverSelect(it, "vuelta")}
-</div>`;
-};
-
-let html = DIAS_TEMPLATE.map(d => `<div class="cal-head">${d}</div>`).join("") +
-"";
-const fmtCorto = d => `${d.getDate()} ${MES_CORTO[d.getMonth()]}`;
-semanasDelMes(y, m - 1).forEach(w => {
-html += `<div class="cal-week">`;
-for(let i = 0; i < 5; i++){
-const d = new Date(w.lunes); d.setDate(w.lunes.getDate() + i);
-const it = porFecha[dateKey(d)];
-html += it ? celda(it) : `<div class="cal-cell blank"></div>`;
-}
-html += `<div class="cal-side">${fmtCorto(w.lunes)} – ${fmtCorto(w.viernes)}</div></div>`;
-});
-grid.innerHTML = html;
-
-
-// Pie: trayectos por conductor
-const total = k => CONDUCTORES.reduce((x, c) => x + stats[c][k], 0);
-const hijoDe = c => DEPORTISTAS.filter(d => (FAMILIA_DEPORTISTA[d] || []).includes(c)).join(", ");
-document.getElementById("repartoGrid").innerHTML = `
-<table class="pie-table">
-<tr><th></th>${CONDUCTORES.map(c => `<th>${c}<span>${hijoDe(c)}</span></th>`).join("")}<th>Total</th></tr>
-<tr><td>↗ Idas</td>${CONDUCTORES.map(c => `<td>${stats[c].ida}</td>`).join("")}<td>${total("ida")}</td></tr>
-<tr><td>↙ Vueltas</td>${CONDUCTORES.map(c => `<td>${stats[c].vuelta}</td>`).join("")}<td>${total("vuelta")}</td></tr>
-<tr><td>Trayectos</td>${CONDUCTORES.map(c => `<td>${stats[c].total}</td>`).join("")}<td>${total("total")}</td></tr>
-<tr><td>de ellos largos (M/J)</td>${CONDUCTORES.map(c => `<td>${stats[c].largos}</td>`).join("")}<td>${total("largos")}</td></tr>
-<tr class="tot"><td>Carga ponderada</td>${CONDUCTORES.map(c => `<td>${fmtNum(stats[c].carga)}</td>`).join("")}<td>${fmtNum(total("carga"))}</td></tr>
-</table>`;
-}
-
+// ============ VISTA SEMANAL ============
 let currentWeekIndex = -1;
 
 function findWeekIndexByISO(isoValue){
@@ -1262,7 +1068,7 @@ return `<span class="tag-chip ${isSel ? "selected":""} ${editable ? "" : "locked
 
 card.innerHTML = `
 <div class="day-head">
-<span class="day-name">${d.day}</span>${diaPasado && status !== "past" ? `<span class="pasado-tag" title="Los cambios de este día no actualizan el cuadrante">Pasado</span>` : ""}
+<span class="day-name">${d.day}</span>${diaPasado && status !== "past" ? `<span class="pasado-tag" title="Día pasado: cuenta en las estadísticas">Pasado</span>` : ""}
 </div>
 <div class="day-body">
 <div>
@@ -1309,14 +1115,12 @@ if(editable){
 grid.querySelectorAll("select.driver-select[data-role], select.time-input").forEach(sel=>{
 sel.addEventListener("change", (e)=>{
 setAssignment(week.label, e.target.dataset.day, { [e.target.dataset.role]: e.target.value });
-if(e.target.dataset.role === "conductorIda" || e.target.dataset.role === "conductorVuelta") trasCambioSemanal(e.target.dataset.day);
 });
 });
 grid.querySelectorAll("select.loc-select").forEach(sel=>{
 sel.addEventListener("change", (e)=>{
 setAssignment(week.label, e.target.dataset.day, { locacion: e.target.value });
 renderDays();
-renderCuadrante();
 });
 });
 grid.querySelectorAll(".tag-chip").forEach(chip=>{
@@ -1328,7 +1132,6 @@ let list = a2.trayectos[0].deportistas.slice();
 if(list.includes(name)) list = list.filter(n=>n!==name);
 else list.push(name);
 setAssignment(week.label, day, { deportistas: list, depsEditados: true });
-trasCambioSemanal(day);
 renderDays();
 });
 });
@@ -1337,9 +1140,10 @@ renderDays();
 
 function goToWeek(isoValue){
 document.getElementById("weekPicker").value = isoValue;
+aplicarTema(semanaEsNavidad(isoWeekValueToMonday(isoValue)));
+ajustarNieve();
 currentWeekIndex = findWeekIndexByISO(isoValue);
 renderDays();
-updateNavButtons(isoValue);
 }
 
 function shiftWeeks(isoValue, delta){
@@ -1353,82 +1157,6 @@ isoStart.setUTCDate(isoStart.getUTCDate() + delta*7);
 return dateToISOWeekValue(isoStart);
 }
 
-function updateNavButtons(){
-document.getElementById("prevWeek").disabled = false;
-document.getElementById("nextWeek").disabled = false;
-}
-
-// Lleva los cambios de la vista semanal al cuadrante: conductores y
-// deportistas de cada día. Solo afecta a días de hoy en adelante; los días
-// pasados no se actualizan. "Sin asignar" no borra el conductor del cuadrante.
-// Devuelve cuántos trayectos del cuadrante han cambiado.
-function sincronizarSemanaConCuadrante(soloDia){
-if(currentWeekIndex === -1) return { cambios:0, pasados:0 };
-const week = WEEKS[currentWeekIndex];
-const manual = getCuadranteManual();
-const cache = {};
-const cuadranteDe = (fecha, refrescar) => {
-const mk = fecha.getFullYear() + "-" + fecha.getMonth();
-if(refrescar || !cache[mk]) cache[mk] = buildCuadrante(fecha.getFullYear(), fecha.getMonth());
-return cache[mk];
-};
-const huella = it => it ? [it.ida, it.vuelta, it.depsIda.join(), it.depsVuelta.join()].join("|") : "";
-const dias = week.days.filter(d => DIAS_TEMPLATE.includes(d.day) && (!soloDia || d.day === soloDia));
-// Foto previa de todos los días futuros de los meses afectados (el cambio
-// de un día puede recalcular el reparto de los siguientes).
-let pasados = 0;
-dias.forEach(d => {
-const fecha = fechaDeDia(week, d.day);
-if(esPasado(fecha)){ pasados++; return; }
-const key = dateKey(fecha);
-const t = getAssignment(week.label, d).trayectos[0];
-const entrada = { ...(manual[key] || {}) };
-// Deportistas: los que se quitan salen de ida y vuelta; los que se añaden van a ambos.
-const cfgIda = deportistasTrayecto(d.day, "ida");
-const cfgVuelta = deportistasTrayecto(d.day, "vuelta");
-const union = DEPORTISTAS.filter(n => cfgIda.includes(n) || cfgVuelta.includes(n));
-const sel = DEPORTISTAS.filter(n => (t.deportistas || []).includes(n));
-if(!t.depsEditados || sel.join() === union.join()){
-delete entrada.depsIda; delete entrada.depsVuelta;
-} else {
-entrada.depsIda = sel.filter(n => cfgIda.includes(n) || !union.includes(n));
-entrada.depsVuelta = sel.filter(n => cfgVuelta.includes(n) || !union.includes(n));
-}
-if(t.conductorIda) entrada.ida = t.conductorIda;
-if(t.conductorVuelta) entrada.vuelta = t.conductorVuelta;
-if(Object.keys(entrada).length) manual[key] = entrada; else delete manual[key];
-});
-return { pasados };
-}
-
-// Foto del cuadrante (días futuros de los meses de la semana mostrada) para
-// contar cuántos días cambian entre el último guardado y el actual.
-let fotoPendiente = null;
-function fotoCuadrante(){
-if(currentWeekIndex === -1) return {};
-const week = WEEKS[currentWeekIndex];
-const foto = {}, meses = {};
-week.days.forEach(d => {
-if(!DIAS_TEMPLATE.includes(d.day)) return;
-const f = fechaDeDia(week, d.day);
-meses[f.getFullYear() + "-" + f.getMonth()] = f;
-});
-Object.values(meses).forEach(f => {
-buildCuadrante(f.getFullYear(), f.getMonth()).dias.forEach(x => {
-if(!x.pasado) foto[x.key] = [x.ida, x.vuelta, x.depsIda.join(), x.depsVuelta.join()].join("|");
-});
-});
-return foto;
-}
-
-// Tras cualquier cambio en una tarjeta semanal
-function trasCambioSemanal(day){
-if(!fotoPendiente) fotoPendiente = fotoCuadrante();
-sincronizarSemanaConCuadrante(day);
-saveAssignments(assignments);
-renderCuadrante();
-}
-
 let toastTimer = null;
 function mostrarAviso(html, tipo){
 const el = document.getElementById("toast");
@@ -1439,34 +1167,22 @@ toastTimer = setTimeout(() => el.classList.remove("show"), 4500);
 }
 
 document.getElementById("saveBtn").addEventListener("click", ()=>{
-const antes = fotoPendiente || fotoCuadrante();
-const r = sincronizarSemanaConCuadrante();
-const despues = fotoCuadrante();
-const cambios = Object.keys(despues).filter(k => antes[k] !== undefined && antes[k] !== despues[k]).length;
-fotoPendiente = null;
 saveAssignments(assignments);
-renderCuadrante();
-const extra = (cambios
-? `Cuadrante actualizado: ${cambios} día${cambios === 1 ? "" : "s"} con cambios.`
-: `El cuadrante ya estaba al día.`) + (r.pasados ? ` Los días pasados no se actualizan.` : "");
-mostrarAviso(`<b>Cambios guardados.</b> ${extra} <a href="#cuadrante">Ver cuadrante</a>`, "ok");
+mostrarAviso("<b>Cambios guardados.</b>", "ok");
 const msg = document.getElementById("saveMsg");
 msg.textContent = "Guardado";
 msg.classList.add("show");
 clearTimeout(window._saveMsgTimeout);
 window._saveMsgTimeout = setTimeout(()=> msg.classList.remove("show"), 2200);
+if(estadisticasAbiertas()) renderEstadisticas();
 });
 
 document.getElementById("prevWeek").addEventListener("click", ()=>{
-const cur = document.getElementById("weekPicker").value;
-goToWeek(shiftWeeks(cur, -1));
+goToWeek(shiftWeeks(document.getElementById("weekPicker").value, -1));
 });
-
 document.getElementById("nextWeek").addEventListener("click", ()=>{
-const cur = document.getElementById("weekPicker").value;
-goToWeek(shiftWeeks(cur, 1));
+goToWeek(shiftWeeks(document.getElementById("weekPicker").value, 1));
 });
-
 document.getElementById("weekPicker").addEventListener("change", (e)=>{
 goToWeek(e.target.value);
 });
@@ -1479,6 +1195,29 @@ extraWeeksCache.forEach(w => {
 if(!WEEKS.find(x => x.start === w.start)) WEEKS.push(w);
 });
 WEEKS.sort((a,b) => a.start.localeCompare(b.start));
+}
+
+// Última semana existente anterior a la indicada (normalmente, la semana previa).
+function semanaOrigen(startStr){
+const previas = WEEKS.filter(w => w.start < startStr).sort((a, b) => a.start.localeCompare(b.start));
+return previas.length ? previas[previas.length - 1] : null;
+}
+// Días de la nueva semana con la ubicación y las horas que tiene la semana origen
+// (incluidos los cambios hechos a mano en ella).
+function diasCopiadosDe(origen){
+const base = buildDefaultDays();
+return DIAS_TEMPLATE.map(day => {
+const def = origen.days.find(d => d.day === day) || base.find(d => d.day === day);
+const raw = assignments[keyFor(origen.label, day)];
+const t = raw ? (raw.trayectos ? raw.trayectos[0] : raw) : null;
+return {
+day,
+locacionDefault: (t && t.locacion) || def.locacionDefault,
+horaInicioDefault: (t && t.horaInicio) || def.horaInicioDefault,
+horaFinDefault: (t && t.horaFin) || def.horaFinDefault,
+deportistasDefault: []
+};
+});
 }
 
 document.getElementById("toggleAddWeek").addEventListener("click", ()=>{
@@ -1494,30 +1233,31 @@ msg.className = "add-week-msg err";
 return;
 }
 const monday = isoWeekValueToMonday(isoValue);
-const status = getWeekStatus(monday.getFullYear() + "-" + String(monday.getMonth()+1).padStart(2,"0") + "-" + String(monday.getDate()).padStart(2,"0"));
-if(status === "past"){
+const startStr = dateKey(monday);
+if(getWeekStatus(startStr) === "past"){
 msg.textContent = "No se pueden crear trayectos para una semana pasada.";
 msg.className = "add-week-msg err";
 return;
 }
-const startStr = monday.getFullYear() + "-" + String(monday.getMonth()+1).padStart(2,"0") + "-" + String(monday.getDate()).padStart(2,"0");
 if(WEEKS.find(w => w.start === startStr)){
 msg.textContent = "Esa semana ya existe. Navegando a ella.";
 msg.className = "add-week-msg ok";
 goToWeek(isoValue);
 return;
 }
-const newWeek = { start: startStr, label: formatWeekLabel(monday), days: buildDefaultDays() };
+const origen = semanaOrigen(startStr);
+const newWeek = { start: startStr, label: formatWeekLabel(monday), days: origen ? diasCopiadosDe(origen) : buildDefaultDays() };
 WEEKS.push(newWeek);
 WEEKS.sort((a,b) => a.start.localeCompare(b.start));
 const extra = loadExtraWeeks();
 extra.push(newWeek);
 saveExtraWeeks(extra);
-msg.textContent = "Semana creada. Ya puedes completar sus trayectos.";
+msg.textContent = origen ? "Semana creada con los horarios y ubicaciones de la semana anterior. Ya puedes completar los conductores." : "Semana creada. Ya puedes completar sus trayectos.";
 msg.className = "add-week-msg ok";
 goToWeek(isoValue);
 });
 
+// ============ SINCRONIZACIÓN CON GOOGLE SHEETS ============
 let sheetsReady = false;
 let lastRawSnapshot = "";
 
@@ -1526,9 +1266,7 @@ data = data || {};
 assignments = data.assignments || {};
 extraWeeksCache = data.extraWeeks || [];
 loadAllWeeks();
-if(borradorConfig && !borradorConfig.sucio) borradorConfig = null;
-renderDiasBlock();
-renderCuadrante();
+if(estadisticasAbiertas()) renderEstadisticas();
 }
 
 // ¿Se está editando ahora mismo? (cambio reciente, envío pendiente o un
@@ -1555,8 +1293,7 @@ if(isFirstLoad){
 // Sábado y domingo se abre directamente la semana siguiente
 const hoyD = new Date();
 if(hoyD.getDay() === 6 || hoyD.getDay() === 0) hoyD.setDate(hoyD.getDate() + (hoyD.getDay() === 6 ? 2 : 1));
-const initialISO = dateToISOWeekValue(hoyD);
-goToWeek(initialISO);
+goToWeek(dateToISOWeekValue(hoyD));
 sheetsReady = true;
 } else {
 // Cambios hechos por otra persona: refrescamos la semana que se está viendo.
@@ -1575,53 +1312,38 @@ document.getElementById("daysGrid").innerHTML =
 }
 }
 
-document.getElementById("monthPicker").addEventListener("change", renderCuadrante);
-document.getElementById("guardarConfigBtn").addEventListener("click", guardarConfiguracion);
-document.getElementById("descartarConfigBtn").addEventListener("click", descartarConfiguracion);
-document.getElementById("pesoLargo").addEventListener("input", (e) => {
-const v = Number(e.target.value);
-if(!(v >= 1 && v <= 5)) return;
-crearBorrador().peso = v;
-marcarSucio();
-});
-document.getElementById("pesoLargo").addEventListener("change", (e) => {
-const v = Math.min(5, Math.max(1, Number(e.target.value) || PESO_LARGO_DEFECTO));
-e.target.value = v;
-crearBorrador().peso = v;
-marcarSucio();
-});
-window.addEventListener("beforeunload", (e) => {
-if(borradorConfig && borradorConfig.sucio){ e.preventDefault(); e.returnValue = ""; }
-});
-
-
-function renderFamiliasList(){
-const ul = document.getElementById("familiasList");
-if(!ul) return;
-ul.innerHTML = DEPORTISTAS.map(d => `<li><b>${d}</b><span>${(FAMILIA_DEPORTISTA[d] || []).join(" y ") || "—"}</span></li>`).join("");
+// ============ NIEVE ============
+const SVG_COPO = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'><g stroke='#ffffff' stroke-width='1.7' stroke-linecap='round' fill='none'><path d='M0 -10V10M-8.7 -5L8.7 5M-8.7 5L8.7 -5'/><path d='M-2.6 -8L0 -5.4L2.6 -8M-2.6 8L0 5.4L2.6 8M-9.4 -1.6L-6 -2.3L-6.4 -5.7M9.4 1.6L6 2.3L6.4 5.7M-9.4 1.6L-6 2.3L-6.4 5.7M9.4 -1.6L6 -2.3L6.4 -5.7'/></g></svg>";
+const SVG_BALON = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'><circle r='15' fill='#f4c52e' stroke='#b8913a' stroke-width='1.8'/><path d='M-14 -4Q0 -11 14 -4M-12 9Q0 3 12 9M0 -15Q-6 0 0 15' fill='none' stroke='#b8913a' stroke-width='1.4'/><path d='M-8 -9Q-4 -12 0 -12' fill='none' stroke='#fff6cc' stroke-width='1.8' stroke-linecap='round' opacity='.7'/></svg>";
+function ajustarNieve(){
+const cont = document.getElementById("nieve");
+if(cont) cont.style.setProperty("--caida", ((cont.parentElement.offsetHeight || 300) + 40) + "px");
 }
-
-// ============ NAVEGACIÓN POR ENLACES (#semana, #cuadrante, #configuracion) ============
-const VISTAS = ["semana", "cuadrante", "configuracion"];
-function mostrarVista(){
-let v = (location.hash || "").replace("#", "");
-if(v === "config") v = "configuracion";
-if(!VISTAS.includes(v)) v = "semana";
-document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.dataset.view === v));
-document.querySelectorAll(".nav a, .tabbar a").forEach(a => {
-const on = a.dataset.view === v;
-a.classList.toggle("active", on);
-if(on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-});
-window.scrollTo(0, 0);
+// Copos de nieve y balones de waterpolo mezclados, cayendo por la cabecera.
+function nevar(){
+if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+const cont = document.getElementById("nieve");
+ajustarNieve();
+const urlCopo = 'url("data:image/svg+xml,' + encodeURIComponent(SVG_COPO) + '")';
+const urlBalon = 'url("data:image/svg+xml,' + encodeURIComponent(SVG_BALON) + '")';
+const rnd = (a, b) => a + Math.random() * (b - a);
+for(let i = 0; i < 24; i++){
+const balon = i % 3 === 2;   // 1 de cada 3 es un balón
+const tam = balon ? rnd(17, 26) : rnd(9, 17);
+const s = document.createElement("span");
+s.style.cssText = `left:${rnd(0, 98).toFixed(1)}%;width:${tam.toFixed(1)}px;height:${tam.toFixed(1)}px;` +
+`animation-duration:${rnd(9, 19).toFixed(1)}s,${rnd(3, 6).toFixed(1)}s;` +
+`animation-delay:-${rnd(0, 16).toFixed(1)}s,-${rnd(0, 4).toFixed(1)}s;` +
+`opacity:${balon ? rnd(0.85, 1).toFixed(2) : rnd(0.5, 0.9).toFixed(2)}`;
+const g = document.createElement("i");   // el giro va en un elemento interior para no torcer la caída
+g.style.cssText = `background-image:${balon ? urlBalon : urlCopo};animation-duration:${rnd(6, 16).toFixed(1)}s;animation-delay:-${rnd(0, 6).toFixed(1)}s`;
+s.appendChild(g);
+cont.appendChild(s);
 }
-window.addEventListener("hashchange", mostrarVista);
+}
 
 function init(){
-mostrarVista();
-renderFamiliasList();
-const now = new Date();
-document.getElementById("monthPicker").value = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0");
+nevar();
 document.getElementById("daysGrid").innerHTML =
 `<div class="empty-msg">Cargando datos compartidos desde Google Sheets…</div>`;
 pollSharedData(true);
